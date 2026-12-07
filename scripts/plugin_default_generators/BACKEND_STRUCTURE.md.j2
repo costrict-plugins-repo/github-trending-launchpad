@@ -1,0 +1,68 @@
+{%- from "_brainstorm_macro.j2" import brainstorm_section -%}
+# Backend Structure
+
+{% if backend.static_capable %}
+## Static site — no backend
+
+This project is configured for static-output rendering (`{{ backend.framework }}`).
+There is no application-side backend code; the rendered output is a tree of
+static assets served by a CDN. Sections that describe server-side
+concerns (Routes / Data models / Authentication) are intentionally omitted
+because they don't apply to the static-site shape (v2.1.6 BL-349). If you
+later move to a server-rendered mode (Astro `output: 'server'`, Next.js
+without `output: 'export'`, etc.), re-run `/lp-define` to regenerate this
+document with the server framing.
+{% else %}
+## Framework & style
+
+- **Framework:** {{ backend.framework }}
+{%- if backend.api_style %}
+- **API style:** {{ backend.api_style }}
+{%- endif %}
+
+## Routes
+
+_Route handlers live under:_ `{{ backend.routes_dir }}`
+
+{% if backend.routes_dir %}
+Add new endpoints by creating files here and wiring them into the
+framework's router. Follow the existing naming conventions.
+{% endif %}
+{% if brainstorm.get("routes") %}
+{{ brainstorm_section(brainstorm.routes) }}
+{% endif %}
+
+## Data models
+{% if backend.models_dir %}
+_Models live in:_ `{{ backend.models_dir }}`
+
+Schema changes flow through the framework's migration path. Never edit
+production schema directly.
+{% else %}
+_No dedicated models directory detected. Inline model definitions in route
+handlers, or establish a models location if the project grows._
+{% endif %}
+
+## Authentication
+{% if backend.auth_pattern %}
+- **Pattern:** {{ backend.auth_pattern }}
+{% else %}
+_No authentication pattern detected. Document yours here once established._
+{% endif %}
+
+## Error handling
+{% if brainstorm.get("error_handling") %}
+{{ brainstorm_section(brainstorm.error_handling) }}
+{% else %}
+_Document the error-response contract (shape, status codes, retry semantics).
+Apply it uniformly across handlers._
+{% endif %}
+
+## Observability
+{% if brainstorm.get("observability") %}
+{{ brainstorm_section(brainstorm.observability) }}
+{% else %}
+_Logging destination, metrics provider, tracing approach. These are the
+lookups on-call will need at 3am — make them easy to find._
+{% endif %}
+{% endif %}
